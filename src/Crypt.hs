@@ -23,11 +23,19 @@ via the aymmetric RSA.
 
 -- | Returns the greatest common divisor of its two arguments
 gcd :: Int -> Int -> Int
-gcd = undefined
+gcd m n 
+ | n == 0 = m
+ | otherwise = gcd n (mod m n)
 
 -- | Returns the smallest integer that is coprime with phi
+-- | Added a local function
 smallestCoPrimeOf :: Int -> Int
-smallestCoPrimeOf = undefined
+smallestCoPrimeOf m = ncalc 2
+ where
+  ncalc n
+   | gcd m n == 1 = n
+   | otherwise = ncalc (n+1)
+
 
 -- | Calculates (n^k mod m)
 modPow :: Int -> Int -> Int -> Int
