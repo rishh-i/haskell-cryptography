@@ -27,8 +27,15 @@ gcd m n
  | n == 0 = m
  | otherwise = gcd n (mod m n)
 
+{-- with pattern matching:
+gcd :: Int -> Int -> Int
+gcd m 0 = m
+gcd m n = gcd n (mod m n)
+ --}
+
+
 -- | Returns the smallest integer that is coprime with phi
--- | Added a local function
+-- |
 smallestCoPrimeOf :: Int -> Int
 smallestCoPrimeOf m = ncalc 2
  where
@@ -36,6 +43,13 @@ smallestCoPrimeOf m = ncalc 2
    | gcd m n == 1 = n
    | otherwise = ncalc (n+1)
 
+{-- needed help for getting the head out of the list in the list comprehension method below:
+--}
+-- smallestCoPrimeOf :: Int -> Int
+-- smallestCoPrimeOf m = coprime [n | n <- [2..m], gcd m n == 1]
+--  where
+--    coprime [] = 2 (saw 2 was required on the test when 1 was the input?)
+--    coprime (x:_) = x
 
 -- | Calculates (n^k mod m)
 modPow :: Int -> Int -> Int -> Int
