@@ -53,53 +53,80 @@ smallestCoPrimeOf m = ncalc 2
 
 -- | Calculates (n^k mod m)
 modPow :: Int -> Int -> Int -> Int
-modPow = undefined
+modPow n 0 m = mod 1 m
+modPow n k m
+ | mod k 2 == 0 = modPow p j m
+ | otherwise = mod (n * modPow n (k-1) m) m
+  where
+   j = div k 2
+   p = mod (n^2) m
 
 -- | Computes Bézout coefficients for two integers
 computeCoeffs :: Int -> Int -> (Int, Int)
-computeCoeffs = undefined
+computeCoeffs a 0 = (1, 0)
+computeCoeffs a b = (v',(u' - q*v'))
+ where
+   (q, r) = quotRem a b
+   (u', v') = computeCoeffs b r
+
 
 -- | Inverse of n modulo m
+{-- Using computeCoeffs and gcd define a function inverse :: Int -> Int -> Int which, given
+𝑛 and 𝑚, returns 𝑛−1, the multiplicative inverse of 𝑛 such that 𝑛 𝑛−1 = 1 (mod 𝑚). --}
 inverse :: Int -> Int -> Int
-inverse = undefined
+inverse n m
+ | gcd n m == 1 = mod u m
+ | otherwise = 0 -- not sure how to handle non-coprime values
+  where
+   (u, _) = computeCoeffs n m
 
 {-|
 Generates keys pairs (public, private) = ((e, n), (d, n))
 given two "large" distinct primes, p and q
 -}
 genKeys :: Int -> Int -> ((Int, Int), (Int, Int))
-genKeys = undefined
+genKeys p q = ((e, n), (d, n))
+ where
+   n = p*q
+   y = (p-1) * (q-1)
+   e = head [x | x <- [2..], gcd x y == 1]
+   d = inverse e y
+   
 
 -- | This function performs RSA encryption
 rsaEncrypt :: Int        -- ^ value to encrypt
            -> (Int, Int) -- ^ public key
            -> Int
-rsaEncrypt = undefined
+rsaEncrypt x (e, n) = modPow x e n
 
 -- | This function performs RSA decryption
 rsaDecrypt :: Int        -- ^ value to decrypt
            -> (Int, Int) -- ^ private key
            -> Int
-rsaDecrypt = undefined
+rsaDecrypt c (d, n) = modPow c d n 
 
 -------------------------------------------------------------------------------
 -- PART 2 : symmetric encryption
 
 -- | Returns position of a letter in the alphabet
 alphaOrd :: Char -> Int
-alphaOrd = undefined
+alphaOrd c = ord c - ord 'a'
 
 -- | Returns the n^th letter
 alphaChr :: Int -> Char
-alphaChr = undefined
+alphaChr i = chr (ord ('a') + i)
 
 -- | "adds" two letters
 (<+>) :: Char -> Char -> Char
-(<+>) = undefined
+(<+>) a b = alphaChr x
+ where
+   x = mod (alphaOrd a + alphaOrd b) 26
 
 -- | "subtracts" two letters
 (<->) :: Char -> Char -> Char
-(<->) = undefined
+(<->) a b = alphaChr x
+ where
+   x = mod (alphaOrd a - alphaOrd b) 26
 
 -- the next functions present
 -- 2 modes of operation for block ciphers : ECB and CBC
@@ -107,22 +134,32 @@ alphaChr = undefined
 
 -- | ecb (electronic codebook) encryption with block size of a letter
 ecbEncrypt :: Char -> [Char] -> [Char]
-ecbEncrypt = undefined
+ecbEncrypt k m = [x <+> k | x <- m]
 
 -- | ecb (electronic codebook) decryption with a block size of a letter
 ecbDecrypt :: Char -> [Char] -> [Char]
-ecbDecrypt = undefined
+ecbDecrypt k c = [x <-> k | x <- c]
 
 -- | cbc (cipherblock chaining) encryption with block size of a letter
+
+-- | needed help with this one for the recursion of adding to a list
 cbcEncrypt :: Char   -- ^ public key
            -> Char   -- ^ initialisation vector `iv`
            -> [Char] -- ^ message `m`
            -> [Char]
-cbcEncrypt = undefined
+cbcEncrypt _ _ [] = []
+cbcEncrypt k iv (x:xs) = c : cbcEncrypt k c xs
+ where
+   c = (x <+> iv) <+> k
+
+
 
 -- | cbc (cipherblock chaining) decryption with block size of a letter
 cbcDecrypt :: Char   -- ^ private key
            -> Char   -- ^ initialisation vector `iv`
            -> [Char] -- ^ message `m`
            -> [Char]
-cbcDecrypt = undefined
+cbcDecrypt _ _ [] = []
+cbcDecrypt k iv (x:xs) = p : cbcDecrypt k x xs
+ where
+   p = (x <-> k) <-> iv
